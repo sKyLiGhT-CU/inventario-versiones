@@ -766,19 +766,20 @@ const f=G('e1').value||td();let x=p.en.find(z=>z.id==eid),yes=false,old=0;
 if(x){const op=effP(pcs(p),x,1/0);if(Math.abs(pr-op)>1e-9&&!p.fis){const t=JSON.parse(JSON.stringify(p)),tx=t.en.find(z=>z.id==eid);Object.assign(tx,{f,q,c});tx.p=pr;tx.pt=Date.now();const L=[...t.en].sort((a,b)=>String(a.f).localeCompare(String(b.f))||a.id-b.id),lf=(calc(t).left||[]).filter(y=>(+y.q||0)>1e-9&&Math.abs((+y.p||0)-pr)>1e-9),ru=lf.reduce((s,y)=>s+(+y.q||0),0);if(L[L.length-1]===tx&&ru>1e-9)yes=(await dlg({msg:'Tienes '+un(ru)+' de "'+p.n+'" a '+$(+lf[0].p||0)+'. ¿Pasarlas también al nuevo precio de '+$(pr)+'? Lo ya vendido no cambia.',ok:'Sí, pasarlas',cancel:'No, dejarlas'}))===true}}
 else{old=+curPrice(p)||0;const rem=Math.max(0,calc(p).tot-sumV(p));if(!p.fis&&p.en.length&&rem>1e-9&&Math.abs(pr-old)>1e-9)yes=(await dlg({msg:'Ya tienes '+un(rem)+' de "'+p.n+'" a '+$(old)+'. ¿Pasarlas también al nuevo precio de '+$(pr)+'? Lo ya vendido no cambia.',ok:'Sí, pasarlas',cancel:'No, dejarlas'}))===true}
 p=gp(pid);if(!p)return;x=p.en.find(z=>z.id==eid);
-if(x){const op=effP(pcs(p),x,1/0);Object.assign(x,{f,q,c});if(Math.abs(pr-op)>1e-9){x.p=pr;x.pt=Date.now()}}else p.en.push(Object.assign({id:nid(),f,q,c,p:pr},gE().code&&!p.fis?{rq:1,by:myW()}:{}));
+if(x){const op=effP(pcs(p),x,1/0);Object.assign(x,{f,q,c});if(Math.abs(pr-op)>1e-9){x.p=pr;x.pt=Date.now()}}else p.en.push(Object.assign({id:nid(),f,q,c,p:pr},gE().code&&!p.fis&&hasWk(gE())?{rq:1,by:myW()}:{}));
 if(yes){p.pc=p.pc||[];p.pc.push({id:nid(),ts:Date.now(),p:pr,w:myW()});lg(gE(),'Cambió el precio de "'+p.n+'"'+(x?'':' de '+$(old))+' a '+$(pr)+(x?' al editar una entrada':' al registrar una entrada'))}
 if(x&&cfLast(gE(),eid)&&cfLast(gE(),eid).s=='pr'){const E0=gE();E0.cf=E0.cf||[];E0.cf.push({id:nid(),ei:String(eid),pi:String(pid),pn:p.n,q:+q||0,s:'fx',w:myW(),ts:Date.now()})}
 lg(gE(),x?'Editó una entrada de "'+p.n+'" ('+un(q)+' u)':'Agregó '+un(q)+' unidades de entrada a "'+p.n+'"');sv();r();pv(pid)}
 
 /* v179: confirmación de entradas por el trabajador. Se guarda aparte (e.cf) para no tocar costos de la entrada al sincronizar */
 let CFM='';
+const hasWk=e=>{try{if(!e)return false;if(isW(e))return true;const a=ld('inv_wkn_'+e.id,null);return Array.isArray(a)&&a.length>0}catch(x){return false}};
 const cfLast=(e,id)=>{let b=null;((e&&e.cf)||[]).forEach(z=>{if(String(z.ei)==String(id)&&(!b||z.ts>=b.ts))b=z});return b};
 const cfT=ts=>{try{return new Date(ts).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}};
 const cfQ=(p,x)=>p.env>0?envQ(p,x.q/p.env):un(x.q)+' u';
-function cfAll(e){const L=[],lim=Date.now()-30*864e5;(e.pr||[]).forEach(pp=>(pp.ps||[]).forEach(p=>(p.en||[]).forEach(x=>{if(x.rq&&!x.i&&Math.floor(x.id/100)>lim)L.push({p,x,t:Math.floor(x.id/100),s:cfLast(e,x.id)})})));return L.sort((a,b)=>b.t-a.t)}
+function cfAll(e){const L=[],lim=Date.now()-30*864e5;if(!hasWk(e))return L;(e.pr||[]).forEach(pp=>(pp.ps||[]).forEach(p=>(p.en||[]).forEach(x=>{if(x.rq&&!x.i&&Math.floor(x.id/100)>lim)L.push({p,x,t:Math.floor(x.id/100),s:cfLast(e,x.id)})})));return L.sort((a,b)=>b.t-a.t)}
 const cfPend=L=>L.filter(o=>!o.s||o.s.s=='fx'),cfProb=L=>L.filter(o=>o.s&&o.s.s=='pr');
-function cfTag(e,x){if(!x||!x.rq)return '';const s=cfLast(e,x.id);if(!s)return '<span class="cft y">Pendiente de confirmar</span>';if(s.s=='ok')return '<span class="cft g">Confirmada por '+E(s.w||'')+' · '+cfT(s.ts)+'</span>';if(s.s=='pr')return '<span class="cft r">Problema: '+E(s.m||'Otro')+'</span>';return '<span class="cft u">Corregida</span>'}
+function cfTag(e,x){if(!x||!x.rq||!hasWk(e))return '';const s=cfLast(e,x.id);if(!s)return '<span class="cft y">Pendiente de confirmar</span>';if(s.s=='ok')return '<span class="cft g">Confirmada por '+E(s.w||'')+' · '+cfT(s.ts)+'</span>';if(s.s=='pr')return '<span class="cft r">Problema: '+E(s.m||'Otro')+'</span>';return '<span class="cft u">Corregida</span>'}
 function cfBar(e){if(!e||!e.code)return '';const L=cfAll(e);if(!L.length)return '';const pr=cfProb(L),pe=cfPend(L);
 if(wk(e))return pe.length?'<button class="b" style="margin:8px 12px 0;width:calc(100% - 24px)" onclick="cfV()">📥 Entradas por revisar ('+pe.length+')</button>':'<button class="s" style="margin:8px 12px 0;width:calc(100% - 24px)" onclick="cfV()">📥 Entradas (todo al día ✓)</button>';
 if(pr.length){const o=pr[0],s=o.s;return '<div class="cfa" onclick="cfV()" role="button" tabindex="0">🔴 <b>'+E(s.w||'Trabajador')+' reportó un problema</b> · '+E(cfQ(o.p,o.x))+' '+E(o.p.n)+' · “'+E(s.m||'Otro')+(s.nt?' — '+E(s.nt):'')+'”'+(pr.length>1?'<div class="m">y '+(pr.length-1)+' más</div>':'')+'</div>'}
@@ -1234,7 +1235,7 @@ acs();
 r();window.__invOk=1;setTimeout(askCam,1200);setTimeout(autoRespaldo,9000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRespaldo,4000)});
 </script>
 <script type="text/plain" data-boot>(function(){
-var APP_V=180,K='inv_upd_',U='https://raw.githubusercontent.com/sKyLiGhT-CU/inventario-versiones/main/';
+var APP_V=181,K='inv_upd_',U='https://raw.githubusercontent.com/sKyLiGhT-CU/inventario-versiones/main/';
 var g=function(k){try{return localStorage.getItem(K+k)}catch(e){return null}};
 var d=function(k){try{localStorage.removeItem(K+k)}catch(e){}};
 var s=function(k,v){try{localStorage.setItem(K+k,v);return true}catch(e){return false}};
