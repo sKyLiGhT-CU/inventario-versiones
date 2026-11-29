@@ -1237,7 +1237,7 @@ acs();
 r();window.__invOk=1;setTimeout(askCam,1200);setTimeout(autoRespaldo,9000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRespaldo,4000)});
 </script>
 <script type="text/plain" data-boot>(function(){
-var APP_V=183,K='inv_upd_',U='https://raw.githubusercontent.com/sKyLiGhT-CU/inventario-versiones/main/';
+var APP_V=184,K='inv_upd_',U='https://raw.githubusercontent.com/sKyLiGhT-CU/inventario-versiones/main/';
 var g=function(k){try{return localStorage.getItem(K+k)}catch(e){return null}};
 var d=function(k){try{localStorage.removeItem(K+k)}catch(e){}};
 var s=function(k,v){try{localStorage.setItem(K+k,v);return true}catch(e){return false}};
@@ -1683,6 +1683,18 @@ function mdEmpty(){try{return !G('md').innerHTML&&!window.DLC}catch(er){return f
 setTimeout(function(){try{alAfter();if(mdEmpty()&&alAll().some(function(g){return g.U.length}))alAviso()}catch(er){}},2400);
 setInterval(function(){try{if(document.hidden)return;var before=ALPREV,A=alAll(),nw=0;A.forEach(function(g){g.U.forEach(function(a){if(!before.has(g.e.id+'|'+a.key))nw++})});if(nw&&mdEmpty()){r();alAviso()}}catch(er){}},60000);
 try{r()}catch(er){}
+})();
+</script>
+<script type="text/plain" data-boot>/* v184: entradas del día dentro del detalle del Registro */
+(function(){
+function ent(e,d){var o=[];e.pr.forEach(function(p){p.ps.forEach(function(x){(x.en||[]).forEach(function(z){if(z.f==d&&+z.q>0&&!z.rq&&!z.i)o.push({n:x.n,q:+z.q,c:+z.c||0,p:+z.p||0,by:z.by,fis:x.fis})})})});return o}
+var _hcDay=hcDay;
+window.hcDay=function(d){_hcDay(d);try{var e=gE(),L=ent(e,d);if(!L.length)return;var w=wk(e),h3=document.querySelector('#md h3');if(!h3)return;var box=h3.parentElement;
+ var em=box.querySelector('.empty');if(em)em.remove();
+ var btn=[].slice.call(box.children).find(function(n){return n.tagName=='BUTTON'});
+ var tot=L.reduce(function(a,x){return a+x.q*x.c},0);
+ var html='<div class="sec">Entradas · '+L.length+' producto'+(L.length>1?'s':'')+'</div>'+L.map(function(x){return '<div class="row it"><span>'+E(x.n)+' · +'+un(x.q)+' u<div class="m">'+(w?'':(x.c>0?'costo '+$(x.c)+' c/u · ':''))+(x.p>0?'venta '+$(x.p):'')+(x.by?' · por '+E(x.by):'')+'</div></span>'+(w||!(x.c>0)?'':'<b>'+$(x.q*x.c)+'</b>')+'</div>'}).join('')+(w||!(tot>0)?'':'<div class="row" style="margin-top:6px"><span class="m">Total invertido en entradas</span><b>'+$(tot)+'</b></div>');
+ if(btn)btn.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html)}catch(er){}};
 })();
 </script>
 <script>(function(){
