@@ -690,14 +690,34 @@ const fm=d=>{let f=0,c=0;(e.fd||[]).forEach(x=>{if(+x.ts>0&&diaNeg(+x.ts)==d){if
 const AD=[...ds].sort().reverse(),L=AD.slice(0,HCN).map(d=>{let v=0,c=0,u=0,n=0;GP.forEach(g=>{const w=pwin(g,d,d,false);v+=w.imp;c+=w.cos;u+=w.v;if(w.v>0)n++});const F=fm(d);return{d,v,g:v-c,u,n,f:F.f,cb:F.c}}).filter(o=>o.u>0||o.v||o.f>0||o.cb>0),w=wk(e);
 show(`<h3>Registro de ${E(e.n)}</h3>`+(L.length?L.map(o=>`<div class="card ${!w&&o.g<0?'a-no':'a-ok'}" style="margin:8px 0" onclick="hcDay('${o.d}')"><div class="row"><b>${fd(o.d)}${o.d==td()?' · hoy':''}</b><b class="ok">${$(o.v)}</b></div><div class="m">${o.n} producto${o.n==1?'':'s'} · ${un(o.u)} vendidas${w?'':' · ganancia '+$(o.g)}${o.f>0?' · 💳 fiado '+$(o.f):''}${o.cb>0?' · cobrado '+$(o.cb):''}</div></div>`).join(''):'<div class="empty" style="padding:22px">Aún no hay ventas.</div>')+(AD.length>HCN?'<button class="s" onclick="HCN+=60;hc()">Ver más días</button>':'')+`<button class="s" onclick="hcC()">Ver por conteo</button><button class="s" onclick="cm()">Cerrar</button>`)}
 function hcDay(d){const e=gE();if(!e)return;const w=wk(e);let v=0,c=0;pinst(e).forEach(g=>{const x=pwin(g,d,d,false);v+=x.imp;c+=x.cos});
-const S=[];e.pr.forEach(p=>p.ps.forEach(x=>{if(x.fis)return;const PX=salePx(x);[...(x.vr||[]),...(x.vx||[])].forEach(z=>{if(z.ts>0&&!z.tr&&!z.aj&&z.fi!=null&&diaNeg(z.ts)!=d){const fa=fdMap().get(String(z.fi));if(fa&&fa.m>0){const q0=+z.q||0;let us=0;(fa.pays||[]).forEach(pp=>{const qq=Math.min(q0-us,q0*pp.amt/fa.m);if(!(qq>1e-9))return;us+=qq;if(pp.ts>0&&diaNeg(pp.ts)==d)S.push({n:x.n,q:qq,w:z.w||'Sin nombre',ts:pp.ts,m:Math.round(pp.amt*100)/100,z,f:false,cb:fa.c||'Cliente'})})}return}if(!(z.ts>0)||z.tr||z.aj||diaNeg(z.ts)!=d)return;const q=+z.q||0,px=hpr(z)?+z.p:PX.get(String(z.id));S.push({n:x.n,q,w:z.w||'Sin nombre',ts:z.ts,m:px==null?null:Math.round(q*px*100)/100,z,f:z.fi!=null&&fdMap().has(String(z.fi))})})}));
-S.sort((a,b)=>a.ts-b.ts);const GR=new Map();S.forEach(t=>{const k=fz(t.n),o=GR.get(k)||{n:t.n,q:0,m:0,nm:0,c:0,ws:new Set(),ts:0,fu:0,z:null};o.q+=t.q;if(t.m==null)o.nm++;else o.m+=t.m;o.c++;o.ws.add(t.w);o.ts=t.ts;if(t.f)o.fu+=t.q;o.z=o.c==1?t.z:null;if(t.cb){o.cb=o.cb||[];o.cb.push(t.cb)}GR.set(k,o)});const W=new Map();S.forEach(t=>{const o=W.get(t.w)||{u:0,m:0,fu:0,fm:0};if(t.f){o.fu+=t.q;o.fm+=t.m||0}else{o.u+=t.q;o.m+=t.m||0}W.set(t.w,o)});
-const P=(e.fd||[]).filter(x=>+x.m<0&&+x.ts>0&&diaNeg(+x.ts)==d).sort((a,b)=>a.ts-b.ts),hr=t=>new Date(t).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
-show(`<h3>${wd(d)} ${fd(d)}${d==td()?' · hoy':''}</h3><div class="st${w?' w1':''}"><div><div class="m">Venta</div><b>${$(v)}</b></div>${w?'':`<div><div class="m">Costo</div><b>${$(c)}</b></div><div><div class="m">Ganancia</div><b class="${v-c<0?'no':'ok'}">${$(v-c)}</b></div>`}</div>`+
-(W.size?`<div class="sec">Quién vendió</div>`+[...W].sort((a,b)=>(b[1].m+b[1].fm)-(a[1].m+a[1].fm)).map(([n,o])=>`<div class="row it"><span><b>${E(n)}</b><div class="m">${un(o.u)} u${o.fu?' · 💳 '+un(o.fu)+' u fiadas':''}</div></span><b>${$(o.m)}${o.fm?' <span class="m">+ 💳 '+$(o.fm)+'</span>':''}</b></div>`).join(''):'')+
-(GR.size?`<div class="sec">Ventas</div>`+[...GR.values()].map(o=>`<div class="row it"><span>${E(o.n)} · ${un(o.q)} u<div class="m">${o.c>1?o.c+' ventas · última '+hr(o.ts):hr(o.ts)} · <b>${[...o.ws].map(x=>E(x)).join(', ')}</b>${o.cb?' · 💳 cobro de fiado: '+E([...new Set(o.cb)].join(', ')):''}${o.c==1&&!o.cb?fdTxt(o.z):(o.fu?' · 💳 '+un(o.fu)+' u fiadas':'')}</div></span><b>${o.nm==o.c?'—':$(o.m)}</b></div>`).join(''):'')+
-(P.length?`<div class="sec">Cobros de fiado</div>`+P.map(x=>`<div class="row it"><span>${E(x.c)}<div class="m">${hr(x.ts)}${x.w?' · '+E(x.w):''}</div></span><b class="ok">${$(-x.m)}</b></div>`).join(''):'')+
-(S.length||P.length?'':'<div class="empty" style="padding:22px">Sin movimientos este día.</div>')+
+/* Cada movimiento del día queda en una de 4 clases: v = venta al contado, fc = fiado de hoy ya cobrado hoy, cb = cobro hoy de un fiado de otro día, pe = fiado de hoy sin cobrar (no suma) */
+const R=[],ADD=(x,k,q,m,wr,cn)=>R.push({n:x.n,k,q,m,w:wr||'Sin nombre',cn});
+e.pr.forEach(p=>p.ps.forEach(x=>{if(x.fis)return;const PX=salePx(x);[...(x.vr||[]),...(x.vx||[])].forEach(z=>{if(!(z.ts>0)||z.tr||z.aj)return;
+const sd=diaNeg(z.ts),q0=+z.q||0,px=hpr(z)?+z.p:PX.get(String(z.id)),fa=z.fi!=null?fdMap().get(String(z.fi)):null;
+if(fa&&fa.m>0){let us=0,up=0;(fa.pays||[]).forEach(pp=>{const qq=Math.min(q0-us,q0*pp.amt/fa.m);if(!(qq>1e-9))return;us+=qq;const pd=pp.ts>0?diaNeg(pp.ts):'';if(pd&&pd<=d)up+=qq;if(pd===d)ADD(x,sd===d?'fc':'cb',qq,Math.round(pp.amt*100)/100,z.w,fa.c)});
+if(sd===d&&q0-up>1e-9){const pq=q0-up;ADD(x,'pe',pq,px==null?null:Math.round(pq*px*100)/100,z.w,fa.c)}}
+else if(sd===d)ADD(x,'v',q0,px==null?null:Math.round(q0*px*100)/100,z.w)})}));
+const GR=new Map(),S={v:0,fc:0,cb:0,pe:0},W=new Map();
+R.forEach(t=>{if(t.m!=null)S[t.k]+=t.m;
+const k=fz(t.n),o=GR.get(k)||{n:t.n,q:0,m:0,mk:0,pq:0,pm:0,v:0,fi:0,ws:new Set()};
+if(t.k=='pe'){o.pq+=t.q;o.pm+=t.m||0}else{o.q+=t.q;if(t.m==null)o.mk++;else o.m+=t.m;if(t.k=='v')o.v+=t.q;else o.fi+=t.q}
+o.ws.add(t.w);GR.set(k,o);
+if(t.k!='cb'){const a=W.get(t.w)||{u:0,m:0,pu:0,pm:0};if(t.k=='pe'){a.pu+=t.q;a.pm+=t.m||0}else{a.u+=t.q;a.m+=t.m||0}W.set(t.w,a)}});
+const P=(e.fd||[]).filter(x=>+x.m<0&&+x.ts>0&&diaNeg(+x.ts)==d).sort((a,b)=>a.ts-b.ts),hr=t=>new Date(t).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}),
+uq=n=>un(Math.round(n*100)/100),nw='style="white-space:nowrap;flex:none"',cobr=S.fc+S.cb,dif=Math.round((v-S.v-cobr)*100)/100,
+rw=(t,m,sub,cls)=>`<div class="row it"><span>${t}${sub?'<div class="m">'+sub+'</div>':''}</span><b class="${cls||''}" ${nw}>${m}</b></div>`;
+const PR=[...GR.values()].filter(o=>o.q>0||o.pq>0).sort((a,b)=>b.m-a.m);
+show(`<h3>${wd(d)} ${fd(d)}${d==td()?' · hoy':''}</h3><div class="st${w?' w1':''}"><div><div class="m">Venta del día</div><b>${$(v)}</b></div>${w?'':`<div><div class="m">Costo</div><b>${$(c)}</b></div><div><div class="m">Ganancia</div><b class="${v-c<0?'no':'ok'}">${$(v-c)}</b></div>`}</div>`+
+(R.length?`<div class="sec">¿De dónde salen los ${$(v)}?</div>`+
+(S.v>0?rw('Ventas al contado',$(S.v)):'')+
+(cobr>0?rw('Fiado cobrado hoy',$(cobr),'Lo que te pagaron hoy de fiados (de hoy o de días anteriores)'):'')+
+(Math.abs(dif)>=0.5?rw('Otros ajustes',$(dif),'Diferencia entre el total y las filas de abajo','m'):'')+
+(S.pe>0?rw('💳 Fiado de hoy sin cobrar',$(S.pe),'No suma a la venta hasta que lo cobres','m'):''):'')+
+(PR.length?`<div class="sec">Por producto</div>`+PR.map(o=>{const L=[];if(o.v)L.push(uq(o.v)+' vendidas');if(o.fi)L.push(uq(o.fi)+' cobradas de fiado');if(o.pq)L.push('💳 '+uq(o.pq)+' fiadas sin cobrar'+(o.pm>0?' ('+$(o.pm)+')':'')+' · no suman');
+const nm=[...o.ws].map(x=>E(x)).join(', ');return rw(E(o.n)+(o.q>0?' · '+uq(o.q)+' u':''),o.q>0?(o.mk==0||o.m>0?$(o.m):'—'):'—',L.join(' · ')+(nm?'<br>'+nm:''),o.q>0?'':'m')}).join(''):'')+
+(W.size?`<div class="sec">Quién vendió hoy</div>`+[...W].sort((a,b)=>(b[1].m+b[1].pm)-(a[1].m+a[1].pm)).map(([n,a])=>rw('<b>'+E(n)+'</b>',$(a.m),uq(a.u)+' u'+(a.pu?' · 💳 '+uq(a.pu)+' u fiadas sin cobrar ('+$(a.pm)+')':''))).join(''):'')+
+(P.length?`<div class="sec">Cobros de fiado · ${$(P.reduce((a,x)=>a-x.m,0))}</div>`+P.map(x=>rw(E(x.c),$(-x.m),hr(x.ts)+(x.w?' · cobró '+E(x.w):''),'ok')).join(''):'')+
+(R.length||P.length?'':'<div class="empty" style="padding:22px">Sin movimientos este día.</div>')+
 (w?'':`<button class="b" onclick="rgDay('${d}')">📊 Ver resumen del día</button>`)+`<button class="s" onclick="hc()">Volver</button><button class="s" onclick="cm()">Cerrar</button>`)}
 function rgDay(d){const e=gE();cm();RG.m='d';RG.ref=d;RG.ef=e&&!wk(e)?e.id:'';RG.pf='';rg()}
 function hcC(){const e=gE();show(`<h3>Registro por conteo de ${E(e.n)}</h3>`+e.pr.filter(p=>p.end||hasSales(p)).map(p=>{const s=sum(p);return`<div class="card" style="margin:8px 0" onclick="vc(${p.id==(opn(e)||e.pr[0]).id?'null':`'${p.id}'`})"><div class="row"><b>${fd(p.start)}${p.end?' – '+fd(p.end):' · en curso'}</b><b class="${!wk(e)&&s.g<0?'no':'ok'}">${$(wk(e)?s.v:s.g)}</b></div><div class="m">${p.ps.length} productos${whoNames(p)}</div></div>`}).join('')+`<button class="s" onclick="cm()">Cerrar</button>`)}
@@ -1237,7 +1257,7 @@ acs();
 r();window.__invOk=1;setTimeout(askCam,1200);setTimeout(autoRespaldo,9000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoRespaldo,4000)});
 </script>
 <script type="text/plain" data-boot>(function(){
-var APP_V=184,K='inv_upd_',U='https://raw.githubusercontent.com/sKyLiGhT-CU/inventario-versiones/main/';
+var APP_V=185,K='inv_upd_',U='https://raw.githubusercontent.com/sKyLiGhT-CU/inventario-versiones/main/';
 var g=function(k){try{return localStorage.getItem(K+k)}catch(e){return null}};
 var d=function(k){try{localStorage.removeItem(K+k)}catch(e){}};
 var s=function(k,v){try{localStorage.setItem(K+k,v);return true}catch(e){return false}};
